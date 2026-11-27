@@ -26,22 +26,26 @@ st.set_page_config(page_title="ABG Analyzer", page_icon="🫁", layout="wide", i
 # ------------------------------------------------------------------ اللغة
 if "lang_choice" not in st.session_state:
     st.session_state["lang_choice"] = "العربية"
-top_l, top_r = st.columns([6, 2])
+top_l, top_r = st.columns([5, 3])
 with top_r:
-    lang_choice = st.radio("lang", ["العربية", "English"], horizontal=True, label_visibility="collapsed", key="lang_choice")
+    lang_col, theme_col = st.columns(2)
+    with lang_col:
+        lang_choice = st.radio("lang", ["العربية", "English"], horizontal=True, label_visibility="collapsed", key="lang_choice")
 lang = "ar" if lang_choice == "العربية" else "en"
 T = TEXTS[lang]
 RTL = T["dir"] == "rtl"
+with theme_col:
+    DARK = st.toggle("🌙 " + T["dark_mode"], key="dark_mode", value=False)
 
 # ------------------------------------------------------------------ الشكل (CSS)
 st.markdown(
     """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
-:root{--bg:#070D14;--panel:#0E1722;--panel2:#121F2D;--line:#1E2F42;--text:#E6EDF3;--muted:#8CA0B3;
---teal:#2DD4BF;--cyan:#22D3EE;--green:#34D399;--amber:#F5A524;--red:#F4516C;}
+:root{--bg:#F3F6FA;--panel:#FFFFFF;--panel2:#EEF3F8;--line:#D8E1EB;--text:#0F172A;--muted:#5A6B7D;
+--teal:#0D9488;--cyan:#0891B2;--green:#059669;--amber:#D97706;--orange:#EA580C;--red:#DC2626;--shadow:rgba(15,23,42,.08);}
 html,body,.stApp,[class*="css"],button,input,label,p,li,h1,h2,h3,h4,td,th{font-family:'IBM Plex Sans Arabic','Segoe UI',sans-serif;}
-.stApp{background:radial-gradient(1200px 500px at 85% -10%,rgba(45,212,191,.08),transparent 60%),var(--bg);}
+.stApp{background:radial-gradient(1200px 500px at 85% -10%,rgba(13,148,136,.07),transparent 60%),var(--bg);}
 header[data-testid="stHeader"]{background:transparent;}
 [data-testid="stToolbar"],[data-testid="stDeployButton"],#MainMenu{display:none !important;}
 .block-container{padding-top:1.2rem;max-width:1280px;}
@@ -53,16 +57,16 @@ background:linear-gradient(135deg,rgba(45,212,191,.25),rgba(34,211,238,.08));bor
 .brand span{color:var(--teal);}
 .tag{color:var(--muted);font-size:.9rem;margin-top:-.15rem;}
 .sub{color:var(--muted);margin:.2rem 0 1rem;}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin-bottom:.9rem;}
+.panel{box-shadow:0 1px 2px var(--shadow);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin-bottom:.9rem;}
 .panel h4{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin-bottom:.9rem;}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.8rem .9rem;position:relative;overflow:hidden;}
+.tile{box-shadow:0 1px 2px var(--shadow);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.8rem .9rem;position:relative;overflow:hidden;}
 .tile:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c,var(--green));}
 .tile .l{color:var(--muted);font-size:.8rem;}
 .tile .v{font-family:'JetBrains Mono',monospace;font-size:1.9rem;font-weight:700;color:var(--c,var(--green));direction:ltr;text-align:start;line-height:1.2;}
 .tile .r{color:var(--muted);font-size:.75rem;}
 .chip{display:inline-block;padding:.12rem .6rem;border-radius:999px;font-size:.78rem;font-weight:600;border:1px solid currentColor;margin-inline-end:.35rem;}
-.diag{border-radius:16px;padding:1.1rem 1.2rem;margin-bottom:.9rem;background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--dc,var(--line));box-shadow:0 0 0 1px rgba(255,255,255,.02),0 8px 30px -12px var(--dc,transparent);}
+.diag{border-radius:16px;padding:1.1rem 1.2rem;margin-bottom:.9rem;background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--dc,var(--line));box-shadow:0 8px 30px -14px var(--dc,var(--shadow));}
 .diag .k{color:var(--muted);font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;}
 .diag .t{font-size:1.45rem;font-weight:700;margin:.25rem 0 .7rem;line-height:1.45;}
 .scale{position:relative;height:10px;border-radius:99px;margin:1.1rem 0 .3rem;direction:ltr;
@@ -97,7 +101,31 @@ if RTL:
         unsafe_allow_html=True,
     )
 
+DARK_CSS = """
+<style>
+:root{--bg:#070D14;--panel:#0E1722;--panel2:#121F2D;--line:#1E2F42;--text:#E6EDF3;--muted:#8CA0B3;
+--teal:#2DD4BF;--cyan:#22D3EE;--green:#34D399;--amber:#F5A524;--orange:#F58B24;--red:#F4516C;--shadow:rgba(0,0,0,.4);}
+.stApp{background:radial-gradient(1200px 500px at 85% -10%,rgba(45,212,191,.08),transparent 60%),var(--bg);}
+.stApp,.stApp p,.stApp li,.stApp label,.stApp span,.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp h5,.stApp h6,
+.stApp td,.stApp th,.stApp summary,[data-testid="stMarkdownContainer"],[data-testid="stWidgetLabel"] p{color:var(--text);}
+.tag,.sub,.foot,[data-testid="stCaptionContainer"]{color:var(--muted) !important;}
+[data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="input"] input,[data-baseweb="select"]>div{background:var(--panel2) !important;color:var(--text) !important;}
+[data-testid="stNumberInput"] button{background:var(--panel2) !important;color:var(--text) !important;}
+[data-testid="stForm"],[data-testid="stExpander"] details{background:var(--panel) !important;border-color:var(--line) !important;}
+[data-testid="stExpander"] summary:hover{color:var(--teal);}
+[data-baseweb="popover"] ul,[data-baseweb="menu"]{background:var(--panel2) !important;color:var(--text) !important;}
+[data-testid="stTable"] table{background:var(--panel);} [data-testid="stTable"] th,[data-testid="stTable"] td{border-color:var(--line) !important;}
+[data-testid="stAlert"]{background:rgba(245,165,36,.12) !important;} [data-testid="stAlert"] *{color:var(--text) !important;}
+div[data-testid="stTabs"] button p{color:var(--muted);} div[data-testid="stTabs"] button[aria-selected="true"] p{color:var(--teal);}
+.stButton>button:not([kind^="primary"]),[data-testid="stFormSubmitButton"]>button:not([kind^="primary"]){background:var(--panel2);color:var(--text);border-color:var(--line);}
+pre,code{background:var(--panel2) !important;color:var(--text) !important;}
+</style>
+"""
+
+
 E = html.escape
+if DARK:
+    st.markdown(DARK_CSS, unsafe_allow_html=True)
 
 
 # ------------------------------------------------------------------ شجرة القرار (بتتدرب مرة واحدة)
@@ -139,18 +167,18 @@ st.session_state.setdefault("errors", [])
 
 
 def pick_color(status):
-    return {"ok": "#34D399", "warn": "#F5A524", "bad": "#F4516C", "info": "#22D3EE"}.get(status, "#8CA0B3")
+    return {"ok": "var(--green)", "warn": "var(--amber)", "bad": "var(--red)", "info": "var(--cyan)"}.get(status, "#8CA0B3")
 
 
 def tile(label, value, fmt, lo, hi, unit_range):
     if value is None:
         return ""
     if value < lo:
-        c, st_txt = "#F5A524", "▼ " + T["tile_low"]
+        c, st_txt = "var(--amber)", "▼ " + T["tile_low"]
     elif value > hi:
-        c, st_txt = "#F5A524", "▲ " + T["tile_high"]
+        c, st_txt = "var(--amber)", "▲ " + T["tile_high"]
     else:
-        c, st_txt = "#34D399", "● " + T["tile_ok"]
+        c, st_txt = "var(--green)", "● " + T["tile_ok"]
     return (
         f'<div class="tile" style="--c:{c}"><div class="l">{E(label)}</div>'
         f'<div class="v">{value:{fmt}}</div>'
@@ -245,14 +273,14 @@ def show_report(v):
     st.markdown(f'<div class="tiles">{tiles}</div>', unsafe_allow_html=True)
 
     # بطاقة التشخيص
-    sev_color = {"normal": "#34D399", "mild": "#F5A524", "moderate": "#F58B24", "severe": "#F4516C"}[r.severity]
+    sev_color = {"normal": "var(--green)", "mild": "var(--amber)", "moderate": "var(--orange)", "severe": "var(--red)"}[r.severity]
     if r.primary == "normal" and r.concomitant:
-        sev_color = "#F5A524"
+        sev_color = "var(--amber)"
     chips = ""
     if r.state not in ("none",):
         chips += f'<span class="chip" style="color:{sev_color}">{E(T["comp_label"])}: {E(T["state_" + r.state])}</span>'
     if r.onset:
-        chips += f'<span class="chip" style="color:#22D3EE">{E(T["onset_label"])}: {E(T["onset_" + r.onset])}</span>'
+        chips += f'<span class="chip" style="color:var(--cyan)">{E(T["onset_label"])}: {E(T["onset_" + r.onset])}</span>'
     chips += f'<span class="chip" style="color:{sev_color}">{E(T["severity_label"])}: {E(T["sev_" + r.severity])}</span>'
     pos = min(max((r.ph - 6.9) / (7.7 - 6.9), 0.0), 1.0) * 100
     scale = (
@@ -293,9 +321,9 @@ def show_report(v):
         clf, rep = get_tree()
     tree_pred = tree_model.predict(clf, r.ph, r.paco2, r.hco3)
     if tree_pred == r.primary:
-        msg, lvl = T["tree_agree"], "#34D399"
+        msg, lvl = T["tree_agree"], "var(--green)"
     else:
-        msg, lvl = T["tree_disagree"].format(tree=T["names"][tree_pred], rules=T["names"][r.primary]), "#F5A524"
+        msg, lvl = T["tree_disagree"].format(tree=T["names"][tree_pred], rules=T["names"][r.primary]), "var(--amber)"
     stats = T["tree_stats"].format(depth=rep["depth"], leaves=rep["leaves"], acc=rep["test_accuracy"] * 100, n=rep["n_test"])
     st.markdown(
         f'<div class="panel"><h4>{E(T["tree_title"])}</h4>'
