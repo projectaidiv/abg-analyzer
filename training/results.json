@@ -1,0 +1,126 @@
+{
+ "test_accuracy": 1.0,
+ "n_train": 13736,
+ "n_test": 3434,
+ "depth": 7,
+ "leaves": 17,
+ "labels": [
+  "normal",
+  "resp_acidosis",
+  "resp_alkalosis",
+  "met_acidosis",
+  "met_alkalosis",
+  "mixed_acidosis",
+  "mixed_alkalosis",
+  "borderline_acid",
+  "borderline_alk"
+ ],
+ "confusion": [
+  [
+   134,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   1082,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   298,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   410,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   695,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   544,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   237,
+   0,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   16,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   18
+  ]
+ ],
+ "rules": "|--- HCO3 <= 26.05\n|   |--- PaCO2 <= 45.05\n|   |   |--- pH <= 7.35\n|   |   |   |--- HCO3 <= 21.95\n|   |   |   |   |--- class: met_acidosis\n|   |   |   |--- HCO3 >  21.95\n|   |   |   |   |--- PaCO2 <= 39.85\n|   |   |   |   |   |--- class: borderline_acid\n|   |   |   |   |--- PaCO2 >  39.85\n|   |   |   |   |   |--- class: borderline_acid\n|   |   |--- pH >  7.35\n|   |   |   |--- PaCO2 <= 34.95\n|   |   |   |   |--- pH <= 7.39\n|   |   |   |   |   |--- class: met_acidosis\n|   |   |   |   |--- pH >  7.39\n|   |   |   |   |   |--- class: resp_alkalosis\n|   |   |   |--- PaCO2 >  34.95\n|   |   |   |   |--- pH <= 7.45\n|   |   |   |   |   |--- truncated branch of depth 3\n|   |   |   |   |--- pH >  7.45\n|   |   |   |   |   |--- class: borderline_alk\n|   |--- PaCO2 >  45.05\n|   |   |--- HCO3 <= 21.95\n|   |   |   |--- class: mixed_acidosis\n|   |   |--- HCO3 >  21.95\n|   |   |   |--- pH <= 6.91\n|   |   |   |   |--- class: resp_acidosis\n|   |   |   |--- pH >  6.91\n|   |   |   |   |--- class: resp_acidosis\n|--- HCO3 >  26.05\n|   |--- PaCO2 <= 34.95\n|   |   |--- class: mixed_alkalosis\n|   |--- PaCO2 >  34.95\n|   |   |--- pH <= 7.39\n|   |   |   |--- PaCO2 <= 45.05\n|   |   |   |   |--- class: met_alkalosis\n|   |   |   |--- PaCO2 >  45.05\n|   |   |   |   |--- PaCO2 <= 45.15\n|   |   |   |   |   |--- class: resp_acidosis\n|   |   |   |   |--- PaCO2 >  45.15\n|   |   |   |   |   |--- class: resp_acidosis\n|   |   |--- pH >  7.39\n|   |   |   |--- class: met_alkalosis\n",
+ "accuracy_by_depth": {
+  "4": 96.94,
+  "6": 100.0,
+  "8": 100.0,
+  "10": 100.0
+ }
+}

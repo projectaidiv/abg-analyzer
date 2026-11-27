@@ -1,0 +1,43 @@
+|--- HCO3 <= 26.05
+|   |--- PaCO2 <= 45.05
+|   |   |--- pH <= 7.35
+|   |   |   |--- HCO3 <= 21.95
+|   |   |   |   |--- class: met_acidosis
+|   |   |   |--- HCO3 >  21.95
+|   |   |   |   |--- PaCO2 <= 39.85
+|   |   |   |   |   |--- class: borderline_acid
+|   |   |   |   |--- PaCO2 >  39.85
+|   |   |   |   |   |--- class: borderline_acid
+|   |   |--- pH >  7.35
+|   |   |   |--- PaCO2 <= 34.95
+|   |   |   |   |--- pH <= 7.39
+|   |   |   |   |   |--- class: met_acidosis
+|   |   |   |   |--- pH >  7.39
+|   |   |   |   |   |--- class: resp_alkalosis
+|   |   |   |--- PaCO2 >  34.95
+|   |   |   |   |--- pH <= 7.45
+|   |   |   |   |   |--- truncated branch of depth 3
+|   |   |   |   |--- pH >  7.45
+|   |   |   |   |   |--- class: borderline_alk
+|   |--- PaCO2 >  45.05
+|   |   |--- HCO3 <= 21.95
+|   |   |   |--- class: mixed_acidosis
+|   |   |--- HCO3 >  21.95
+|   |   |   |--- pH <= 6.91
+|   |   |   |   |--- class: resp_acidosis
+|   |   |   |--- pH >  6.91
+|   |   |   |   |--- class: resp_acidosis
+|--- HCO3 >  26.05
+|   |--- PaCO2 <= 34.95
+|   |   |--- class: mixed_alkalosis
+|   |--- PaCO2 >  34.95
+|   |   |--- pH <= 7.39
+|   |   |   |--- PaCO2 <= 45.05
+|   |   |   |   |--- class: met_alkalosis
+|   |   |   |--- PaCO2 >  45.05
+|   |   |   |   |--- PaCO2 <= 45.15
+|   |   |   |   |   |--- class: resp_acidosis
+|   |   |   |   |--- PaCO2 >  45.15
+|   |   |   |   |   |--- class: resp_acidosis
+|   |   |--- pH >  7.39
+|   |   |   |--- class: met_alkalosis
