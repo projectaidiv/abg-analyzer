@@ -55,5 +55,25 @@ r = analyze(ph=7.0, paco2=80, hco3=20)
 assert r.warnings == [] and "crit_ph_low" in r.critical
 r = analyze(ph=7.40, paco2=60, hco3=24)  # قيم غير متسقة
 assert r.warnings, "should warn about Henderson-Hasselbalch mismatch"
+# ---- التوقع السريري (Differential)
+from differential import differential
+from translations import EXAMPLES
+
+def top(example):
+    v = EXAMPLES[example]
+    r = analyze(**v)
+    d, _ = differential(r, v.get("lactate"), v.get("fio2"))
+    return [k for k, lv in d if lv == "high"]
+
+EXPECT_TOP = {"dka": "ketoacidosis", "copd": "copd", "opioid": "resp_depression", "anxiety": "anxiety_pain",
+              "vomit": "vomiting", "mixed": "lactic", "hidden": "hidden_mixed", "ards": "gas_exchange"}
+for ex, key in EXPECT_TOP.items():
+    got = top(ex)
+    ok = key in got
+    failed += (not ok)
+    print("PASS" if ok else "FAIL", f"differential[{ex}] -> {got}")
+r = analyze(ph=7.28, paco2=30, hco3=14)  # حماض أيضي بدون Na/Cl
+assert differential(r)[1] is True
+
 print("\nALL PASSED" if not failed else f"\n{failed} FAILED")
 raise SystemExit(1 if failed else 0)

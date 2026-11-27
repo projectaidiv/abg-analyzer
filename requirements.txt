@@ -2,3 +2,4 @@ streamlit==1.44.1
 scikit-learn
 pandas
 numpy
+pillow

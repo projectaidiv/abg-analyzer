@@ -1,8 +1,10 @@
 """الموقع الرئيسي — شغّله بالأمر:  streamlit run app.py"""
 import html
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from PIL import Image
 
 import tree_model
 from abg_engine import (
@@ -18,10 +20,21 @@ from abg_engine import (
     PH_LOW,
     analyze,
 )
+from differential import differential
 from explain import build_steps, headline
 from translations import EXAMPLES, TEXTS
 
-st.set_page_config(page_title="ABG Analyzer", page_icon="🫁", layout="wide", initial_sidebar_state="collapsed")
+ASSETS = Path(__file__).parent / "assets"
+try:
+    _icon = Image.open(ASSETS / "logo.png")
+except Exception:  # لو الملف مش موجود لأي سبب
+    _icon = "🫁"
+try:
+    LOGO_SVG = (ASSETS / "logo.svg").read_text(encoding="utf-8").replace('width="128" height="128"', "")
+except Exception:
+    LOGO_SVG = "🫁"
+
+st.set_page_config(page_title="ABG Analyzer", page_icon=_icon, layout="wide", initial_sidebar_state="collapsed")
 
 # ------------------------------------------------------------------ اللغة
 if "lang_choice" not in st.session_state:
@@ -46,13 +59,13 @@ st.markdown(
 --teal:#0D9488;--cyan:#0891B2;--green:#059669;--amber:#D97706;--orange:#EA580C;--red:#DC2626;--shadow:rgba(15,23,42,.08);}
 html,body,.stApp,[class*="css"],button,input,label,p,li,h1,h2,h3,h4,td,th{font-family:'IBM Plex Sans Arabic','Segoe UI',sans-serif;}
 .stApp{background:radial-gradient(1200px 500px at 85% -10%,rgba(13,148,136,.07),transparent 60%),var(--bg);}
-header[data-testid="stHeader"]{background:transparent;}
+header[data-testid="stHeader"],[data-testid="stDecoration"]{display:none !important;}
 [data-testid="stToolbar"],[data-testid="stDeployButton"],#MainMenu{display:none !important;}
-.block-container{padding-top:1.2rem;max-width:1280px;}
+.block-container{padding-top:1.6rem;max-width:1280px;}
 .mono{font-family:'JetBrains Mono',monospace;direction:ltr;unicode-bidi:isolate;}
 .topbar{display:flex;align-items:center;gap:.9rem;padding:.2rem 0 1rem;border-bottom:1px solid var(--line);margin-bottom:1rem;}
-.logo{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:1.5rem;
-background:linear-gradient(135deg,rgba(45,212,191,.25),rgba(34,211,238,.08));border:1px solid rgba(45,212,191,.45);}
+.logo{width:50px;height:50px;flex:none;}
+.logo svg{width:100%;height:100%;display:block;border-radius:13px;box-shadow:0 4px 14px -6px rgba(13,148,136,.7);}
 .brand{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.45rem;letter-spacing:.06em;color:var(--text);direction:ltr;}
 .brand span{color:var(--teal);}
 .tag{color:var(--muted);font-size:.9rem;margin-top:-.15rem;}
@@ -82,6 +95,14 @@ background:linear-gradient(90deg,#F4516C 0%,#F5A524 25%,#34D399 45%,#34D399 58%,
 .step:last-child{border-bottom:none;}
 .step b{display:block;color:var(--teal);font-size:.88rem;margin-bottom:.2rem;}
 .step div{font-size:.93rem;line-height:1.7;padding-inline-start:.9rem;border-inline-start:3px solid var(--sc,var(--line));margin:.15rem 0;}
+.lead{margin:.2rem 0 .1rem;font-size:1rem;line-height:1.7;}
+.lead b{color:var(--teal);}
+.dx{padding:.7rem .9rem;border:1px solid var(--line);border-radius:12px;margin-bottom:.55rem;background:var(--panel2);}
+.dx .h{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.2rem;}
+.dx .h b{font-size:1rem;}
+.dx .w{font-size:.9rem;line-height:1.65;color:var(--text);}
+.dx .c{font-size:.84rem;color:var(--muted);margin-top:.25rem;}
+.dx .c b{color:var(--teal);}
 .alert{border-radius:12px;padding:.8rem 1rem;margin-bottom:.9rem;border:1px solid var(--red);background:rgba(244,81,108,.1);}
 .alert b{color:var(--red);}
 .empty{border:1px dashed var(--line);border-radius:16px;padding:3rem 1rem;text-align:center;color:var(--muted);}
@@ -246,13 +267,19 @@ def analyzer_tab():
         res = st.session_state["result"]
         if res is None:
             if not st.session_state["errors"]:
-                st.markdown(f'<div class="empty">🫁<br><br>{E(T["empty_state"])}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="empty"><div class="logo" style="margin:0 auto .8rem;width:64px;height:64px">{LOGO_SVG}</div>{E(T["empty_state"])}</div>', unsafe_allow_html=True)
             return
         show_report(res)
 
 
 def show_report(v):
     r = analyze(**v)
+    dx, need_ag = differential(r, v.get("lactate"), v.get("fio2"))
+    lead_items = [k for k, lv in dx if lv == "high"] or [k for k, lv in dx if lv == "moderate"]
+    lead_html = ""
+    if lead_items:
+        names = " — ".join(T["dx"][k][0] for k in lead_items[:2])
+        lead_html = f'<div class="lead">{E(T["dx_lead"])} <b>{E(names)}</b></div>'
 
     # قيم حرجة
     if r.critical:
@@ -289,7 +316,7 @@ def show_report(v):
     )
     st.markdown(
         f'<div class="diag" style="--dc:{sev_color}"><div class="k">{E(T["diag_title"])}</div>'
-        f'<div class="t">{E(headline(r, T))}</div>{chips}{scale}</div>',
+        f'<div class="t">{E(headline(r, T))}</div>{chips}{lead_html}{scale}</div>',
         unsafe_allow_html=True,
     )
 
@@ -308,6 +335,25 @@ def show_report(v):
         k += kpi("Lactate", f"{v['lactate']:.1f}", "< 2 mmol/L")
     if k:
         st.markdown(f'<div class="kpis">{k}</div>', unsafe_allow_html=True)
+
+    # التوقع السريري (التشخيص التفريقي)
+    lvl_color = {"high": "var(--teal)", "moderate": "var(--cyan)", "possible": "var(--muted)"}
+    if dx:
+        rows = ""
+        for key, lv in dx:
+            nm, why, conf = T["dx"][key]
+            rows += (
+                f'<div class="dx"><div class="h"><b>{E(nm)}</b>'
+                f'<span class="chip" style="color:{lvl_color[lv]}">{E(T["lvl_" + lv])}</span></div>'
+                f'<div class="w">{E(why)}</div><div class="c"><b>{E(T["dx_confirm"])}:</b> {E(conf)}</div></div>'
+            )
+        extra = f'<div class="step"><div style="--sc:var(--amber)">{E(T["dx_need_ag"])}</div></div>' if need_ag else ""
+        st.markdown(
+            f'<div class="panel"><h4>{E(T["dx_title"])}</h4>{rows}{extra}<div class="tag">{E(T["dx_note"])}</div></div>',
+            unsafe_allow_html=True,
+        )
+    elif need_ag:
+        st.info(T["dx_need_ag"])
 
     # خطوات التفسير
     body = ""
@@ -374,7 +420,7 @@ def about_tab():
 # ------------------------------------------------------------------ الصفحة
 with top_l:
     st.markdown(
-        f'<div class="topbar"><div class="logo">🫁</div><div><div class="brand">ABG<span>·</span>ANALYZER</div>'
+        f'<div class="topbar"><div class="logo">{LOGO_SVG}</div><div><div class="brand">ABG<span>·</span>ANALYZER</div>'
         f'<div class="tag">{E(T["tagline"])}</div></div></div>',
         unsafe_allow_html=True,
     )
